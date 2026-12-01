@@ -1,0 +1,25 @@
+name = "FiveFiveR"
+defaultTargets = ["GenFermat", "Covered372", "Statements", "Proof"]
+
+# Tau Ceti pins the Mathlib commit it builds against; do not also require Mathlib here.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "e85c449aa89ed1149d5093b6fd093330b579bdb1"
+
+# Explicit list of the 372 covered prime exponents below 10,000.
+[[lean_lib]]
+name = "Covered372"
+
+# Trusted statement surface: equations, the five finite tests, and the four published
+# hypotheses, written in Mathlib's vocabulary alone (imports Mathlib and Covered372 only).
+[[lean_lib]]
+name = "Statements"
+
+# Supporting proof modules (the exact transitive dependency closure: 73 modules).
+[[lean_lib]]
+name = "GenFermat"
+
+# Top-level theorems, equivalence of the Mathlib-only tests, guard theorems, and #print axioms.
+[[lean_lib]]
+name = "Proof"
