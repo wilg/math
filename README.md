@@ -5,6 +5,7 @@ Mathematical results checked in Lean 4 with Mathlib. Each folder is a Lake proje
 ## Results
 
 - [five-five-r/](five-five-r/): $x^5 + y^5 = z^r$, with the exponents in any order, has no non-trivial primitive solution for 372 primes $r$ below 10,000, 365 of them not settled by any earlier refereed paper. In general the theorem covers every prime $r \ge 7$ that passes five tests, which are finite computations modulo $r$ and $r^2$. It assumes three theorems from the literature and one consequence of a 1958 paper, each entered as a named hypothesis.
+- [three-j-four-p/](three-j-four-p/): $x^{3J} + y^4 = z^p$ has no solution in coprime integers with $xyz \ne 0$ for every $J \ge 2$ and every prime $p \ge 37$ with $p \equiv 13 \pmod{24}$. For odd $J$ (the exponents $(9, 4, p)$, $(15, 4, p)$, …, for which we know of no earlier proof) this holds in every sign arrangement and every order of the exponents. It assumes published results of Freitas, Naskręcki and Stoll and of the papers they rest on, as named hypotheses; every finite computation the proof uses is checked in Lean.
 
 ## Author
 

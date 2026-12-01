@@ -1,0 +1,7 @@
+# Lean build outputs and downloaded dependencies
+/.lake/
+
+# Python and editor leftovers
+__pycache__/
+*.pyc
+.DS_Store
