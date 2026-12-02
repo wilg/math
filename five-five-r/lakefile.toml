@@ -16,7 +16,7 @@ name = "Covered372"
 [[lean_lib]]
 name = "Statements"
 
-# Supporting proof modules (the exact transitive dependency closure: 73 modules).
+# Supporting proof modules (the exact transitive dependency closure: 104 modules).
 [[lean_lib]]
 name = "GenFermat"
 

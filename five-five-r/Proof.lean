@@ -34,6 +34,10 @@ appear as arguments of the propositions themselves.
      `GenFermat.Bridge.no_solution_of_covered`, the signed forms from Stage 1 and
      `discOne_of_passesFiveTests`).
    * `main_theorem_372 : FiveFiveR.MainTheorem372`, a corollary.
+   * `passesFiveTests_of_mem_covered372`: every entry of `covered372` passes the five tests,
+     checked in Lean's kernel (`GenFermat.FiveFive.covered_of_mem_covered372`).
+   * `main_theorem_372_complete`: the conclusion of `MainTheorem372` from the four published
+     theorems alone, with no computation outside Lean.
 
 4. **Guard theorems and kernel-checked exponents (section 4):**
    * Structural checks on `covered372` (`length = 372`, strictly increasing, duplicate-free, every
@@ -263,6 +267,29 @@ published theorems and that every entry of `covered372` passes the five tests, t
 theorem main_theorem_372 : FiveFiveR.MainTheorem372 :=
   fun hDS hBCDF hKRC hLeo hcov r hr =>
     main_theorem hDS hBCDF hKRC hLeo r (hcov r hr)
+
+/-- **All 372 entries of `covered372` pass the five tests**, checked in Lean's kernel:
+`GenFermat.FiveFive.covered_of_mem_covered372` read through `passesFiveTests_iff_covered`. -/
+theorem passesFiveTests_of_mem_covered372 :
+    ∀ r ∈ FiveFiveR.covered372, FiveFiveR.PassesFiveTests r := by
+  have hlist : FiveFiveR.covered372 = GenFermat.FiveFive.covered372 := rfl
+  intro r hr
+  exact (passesFiveTests_iff_covered r).mpr
+    (GenFermat.FiveFive.covered_of_mem_covered372 r (hlist ▸ hr))
+
+/-- **The main theorem on the explicit list, with no computation outside Lean:** assuming the
+four published theorems, the conclusion of `MainTheorem` holds for all 372 primes in
+`covered372`. This is `main_theorem_372` with its computation hypothesis discharged by
+`passesFiveTests_of_mem_covered372`. -/
+theorem main_theorem_372_complete :
+    FiveFiveR.Known.DahmenSiksekFiveDvd →
+    FiveFiveR.Known.BCDFSecondCase →
+    FiveFiveR.Known.KummerRadicalClassGalois →
+    FiveFiveR.Known.LeopoldtReflectionZeroGalois →
+    ∀ r ∈ FiveFiveR.covered372,
+      NoPrimitiveFiveFiveR r ∧ NoNontrivialCoprimeSolution r ∧ OnlyTrivialCoprimeSolutions r :=
+  fun hDS hBCDF hKRC hLeo =>
+    main_theorem_372 hDS hBCDF hKRC hLeo passesFiveTests_of_mem_covered372
 
 /-! ## 4. Guard theorems and kernel-checked exponents -/
 
@@ -514,6 +541,8 @@ Every line printed below must list only a subset of `[propext, Classical.choice,
 
 #print axioms FiveFiveR.main_theorem
 #print axioms FiveFiveR.main_theorem_372
+#print axioms FiveFiveR.main_theorem_372_complete
+#print axioms FiveFiveR.passesFiveTests_of_mem_covered372
 #print axioms FiveFiveR.eight_small_exponents
 #print axioms FiveFiveR.discOne_of_passesFiveTests
 #print axioms FiveFiveR.stage1_theorem

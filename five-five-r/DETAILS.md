@@ -17,7 +17,7 @@ The argument has two stages, joined at the residue-disc property `DiscOne r` of 
 
 1. **Stage 1** (`FiveFiveR.stage1_theorem` in [Proof.lean](Proof.lean)). Assuming the two modular-method theorems (`DahmenSiksekFiveDvd`, which excludes solutions with $5 \mid z$, and `BCDFSecondCase`, which excludes solutions with $r \mid z$), cyclotomic descent in $\mathbb{Z}[\zeta_5]$ under test `(C1)` gives $r^2 \mid x$ or $r^2 \mid y$ for a hypothetical coprime solution with $xyz \ne 0$, and maps it to a rational point $(X, Y)$ with $X \ne 1$ on $5Y^2 = 4X^r + 1$ inside the $r$-adic residue disc $v_r(X - 1) \ge 1$, $v_r(Y - 1) \ge 1$. So `DiscOne r` rules out all such solutions, in signed integers and in the three positive placements.
 2. **Stage 2** (`FiveFiveR.discOne_of_passesFiveTests` in [Proof.lean](Proof.lean), which is `GenFermat.Bridge.discOne_of_covered` in [GenFermat/FiveFiveMain.lean](GenFermat/FiveFiveMain.lean)). `DiscOne r` holds for every prime passing the tests, given Leopoldt's two theorems. On the twisted curve $y^2 = x^r + A_r$ ($A_r = 4^{r-1} 5^r$): global and local $(1 - \zeta_r)$-descent over $\mathbb{Q}(\zeta_r)$ and $\mathbb{Q}_r(\zeta_r)$; a construction of the $r$-adic logarithm on the Jacobian with its finite-index $\mathbb{Z}_r^g$ subgroup of $J(\mathbb{Q}_r)$ ([GenFermat/FiveFiveLogMattuck.lean](GenFermat/FiveFiveLogMattuck.lean)) and its level-two filtration ([GenFermat/FiveFiveLogLevelTwo2.lean](GenFermat/FiveFiveLogLevelTwo2.lean)); Stickelberger annihilation; Kummer–Voronoi congruences for Bernoulli numbers under `(C2)` and `(C4)`; Leopoldt's 1958 theorems (`KummerRadicalClassGalois`, `LeopoldtReflectionZeroGalois`); and a two-level $r$-adic Chabauty–Coleman linear-algebra argument under `(C3)` and `(C5)`. Stage 2 does not use `(C1)`.
-3. **The eight smallest exponents** (`FiveFiveR.eight_small_exponents` in [Proof.lean](Proof.lean)). For `7, 13, 23, 37, 43, 47, 53, 83`, Lean's kernel evaluates all five tests (`decide +kernel`), so the theorem holds for them from the four published theorems alone, with no computation outside Lean.
+3. **The 372 listed primes** (`FiveFiveR.main_theorem_372_complete` in [Proof.lean](Proof.lean)). For every entry of `covered372`, Lean's kernel evaluates all five tests (`decide +kernel`, through the checkers of [GenFermat/FiveFiveTestsFast.lean](GenFermat/FiveFiveTestsFast.lean); `FiveFiveR.passesFiveTests_of_mem_covered372`), so the theorem holds for them from the four published theorems alone, with no computation outside Lean.
 
 ### The five finite tests on a prime $r \ge 7$
 
@@ -69,13 +69,22 @@ def MainTheorem372 : Prop :=
     NoPrimitiveFiveFiveR r ∧ NoNontrivialCoprimeSolution r ∧ OnlyTrivialCoprimeSolutions r
 ```
 
-`OnlyTrivialCoprimeSolutions r` is the right list only for odd `r` (at `r = 2`, `(1, 0, -1)` is a further coprime solution); every `r` passing the tests is an odd prime. `MainTheorem372` has a fifth hypothesis: that every entry of `covered372` passes the tests (see section 4, item 4).
+`OnlyTrivialCoprimeSolutions r` is the right list only for odd `r` (at `r = 2`, `(1, 0, -1)` is a further coprime solution); every `r` passing the tests is an odd prime. `MainTheorem372` has a fifth hypothesis: that every entry of `covered372` passes the tests. Lean checks it (`passesFiveTests_of_mem_covered372`), and `main_theorem_372_complete` states the theorem without it.
 
 The theorems in [Proof.lean](Proof.lean):
 
 ```lean
 theorem main_theorem : FiveFiveR.MainTheorem
 theorem main_theorem_372 : FiveFiveR.MainTheorem372
+theorem passesFiveTests_of_mem_covered372 :
+    ∀ r ∈ FiveFiveR.covered372, FiveFiveR.PassesFiveTests r
+theorem main_theorem_372_complete :
+    FiveFiveR.Known.DahmenSiksekFiveDvd →
+    FiveFiveR.Known.BCDFSecondCase →
+    FiveFiveR.Known.KummerRadicalClassGalois →
+    FiveFiveR.Known.LeopoldtReflectionZeroGalois →
+    ∀ r ∈ FiveFiveR.covered372,
+      NoPrimitiveFiveFiveR r ∧ NoNontrivialCoprimeSolution r ∧ OnlyTrivialCoprimeSolutions r
 theorem stage1_theorem : FiveFiveR.Stage1Theorem
 theorem discOne_of_passesFiveTests
     (hKRC : FiveFiveR.Known.KummerRadicalClassGalois)
@@ -98,7 +107,7 @@ theorem eight_small_exponents
 ### Checked
 
 - **No banned constructs:** no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `extern`, `implemented_by`, `partial def` or `#eval` in any `.lean` file of this directory.
-- **Standard axioms only:** the 20 `#print axioms` lines at the end of [Proof.lean](Proof.lean) (for `main_theorem`, `main_theorem_372`, `eight_small_exponents`, `discOne_of_passesFiveTests`, `stage1_theorem`, `passesFiveTests_iff_covered`, `ringModSqEquiv` and the 13 guard theorems) each list a subset of `[propext, Classical.choice, Quot.sound]`.
+- **Standard axioms only:** the 22 `#print axioms` lines at the end of [Proof.lean](Proof.lean) (for `main_theorem`, `main_theorem_372`, `main_theorem_372_complete`, `passesFiveTests_of_mem_covered372`, `eight_small_exponents`, `discOne_of_passesFiveTests`, `stage1_theorem`, `passesFiveTests_iff_covered`, `ringModSqEquiv` and the 13 guard theorems) each list a subset of `[propext, Classical.choice, Quot.sound]`.
 - **Guard theorems** ([Proof.lean](Proof.lean), section 4), checked in Lean's kernel: `covered372` has length 372, is strictly increasing and duplicate-free, and consists of primes $7 \le r < 10{,}000$ with $r \equiv \pm 2 \pmod 5$; `7, 13, 23, 37, 43, 47, 53, 83` pass all five tests; near misses fail the expected test (`11` and `59` fail `(C2)`, `17` fails `(C4)` at $n = 14$, `1093` fails `(C3)`, `941` fails `(C1)` at $(443 : 1)$); $(1, \pm 1)$ lie on $5Y^2 = 4X^r + 1$; the six trivial triples are coprime solutions for every odd $r$; positive non-coprime solutions exist for every $r \ge 1$ with $5 \nmid r$; and $(1, -1, 0)$ meets every hypothesis of the two modular-method statements.
 
 ### How to rebuild from nothing
@@ -111,7 +120,7 @@ theorem eight_small_exponents
    lake build
    ```
 
-3. The build ends with the 20 `#print axioms` lines of `Proof.lean`; each names only `propext`, `Classical.choice` and `Quot.sound` (one, for `guard_covered372_length`, says "does not depend on any axioms"). None names `sorryAx`.
+3. The build ends with the 22 `#print axioms` lines of `Proof.lean`; each names only `propext`, `Classical.choice` and `Quot.sound` (one, for `guard_covered372_length`, says "does not depend on any axioms"). None names `sorryAx`.
 4. Optionally, replay the compiled declarations of `Proof` through the toolchain's separate checker:
 
    ```bash
@@ -124,12 +133,12 @@ theorem eight_small_exponents
 
 ### What a reader has to trust
 
-A reader does not need to read `GenFermat/` (73 proof modules) to know what has been proved. The trusted part is:
+A reader does not need to read `GenFermat/` (104 proof modules) to know what has been proved. The trusted part is:
 
 1. **Lean's kernel and Mathlib**, at the pinned versions.
 2. **The definitions in [Statements.lean](Statements.lean) and [Covered372.lean](Covered372.lean)** (about 360 lines, importing Mathlib only).
 3. **The four published theorems in `FiveFiveR.Known`** (section 5): that the Lean statements say what was proved in print, and the printed proofs.
-4. **For `MainTheorem372` at the 364 entries of `covered372` above 83:** the computation `∀ r ∈ covered372, PassesFiveTests r`, done by [programs/check_tests.py](programs/check_tests.py) and [programs/tests.gp](programs/tests.gp) (section 7). For `7, 13, 23, 37, 43, 47, 53, 83`, Lean's kernel checks `PassesFiveTests r` itself. `MainTheorem` itself needs no computation: it is stated for every prime passing the tests.
+4. **No computation outside Lean.** Lean's kernel checks `∀ r ∈ covered372, PassesFiveTests r` for all 372 entries (`passesFiveTests_of_mem_covered372`). The programs of section 7 remain an independent cross-check; only the claim that no other prime below $10{,}000$ passes rests on them, and no theorem uses it.
 
 ### Departures from the usual printed statement
 
@@ -173,7 +182,7 @@ Among the 372 primes $r < 10{,}000$ of `covered372`:
 
 ## 7. Programs for the five tests
 
-Two independent programs in [programs/](programs/) compute `(C1)`–`(C5)` for all $1{,}226$ primes $7 \le r < 10{,}000$ and produce the list of 372:
+Two independent programs in [programs/](programs/) compute `(C1)`–`(C5)` for all $1{,}226$ primes $7 \le r < 10{,}000$ and produce the list of 372; they are an independent cross-check of Lean's evaluation:
 
 - **Python 3, standard library only** (about two minutes):
 
@@ -205,6 +214,6 @@ Two independent programs in [programs/](programs/) compute `(C1)`–`(C5)` for a
 
 ## 8. Provenance and licence
 
-The mathematical argument, the Lean formalization, the programs and this documentation were developed with AI assistance. What is checked is what Lean checks (section 3), given the four published theorems and, for `MainTheorem372`, the computation of section 7.
+The mathematical argument, the Lean formalization, the programs and this documentation were developed with AI assistance. What is checked is what Lean checks (section 3), given the four published theorems.
 
 Released under the Apache License 2.0; see [LICENSE](LICENSE).

@@ -10,10 +10,10 @@ module
 Explicit list of all 372 prime numbers `r` with `7 ≤ r < 10,000` that pass the five finite
 arithmetic tests `(C1)` to `(C5)` of `Statements.lean`.
 
-That every entry passes the tests, and that no other prime below 10,000 does, is a computation by
-the programs in `programs/`; Lean's kernel evaluates the tests only for the first eight entries
-(`guard_passesFiveTests_first_eight` in `Proof.lean`). `MainTheorem372` takes the first claim as a
-hypothesis.
+`MainTheorem372` takes as a hypothesis that every entry passes the tests; Lean's kernel checks this
+for all 372 entries (`passesFiveTests_of_mem_covered372` in `Proof.lean`). That no other prime
+below 10,000 passes is a computation by the programs in `programs/`, which also recompute the
+tests for the listed primes.
 -/
 
 @[expose] public section
